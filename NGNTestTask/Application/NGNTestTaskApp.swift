@@ -1,10 +1,3 @@
-//
-//  NGNTestTaskApp.swift
-//  NGNTestTask
-//
-//  Created by Yurii Znakharchuk on 03.12.2026.
-//
-
 import SwiftUI
 
 @main
