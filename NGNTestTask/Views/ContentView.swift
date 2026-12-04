@@ -2,6 +2,8 @@ import SwiftUI
 
 struct ContentView: View {
     @State private var contentVm = ContentViewModel()
+
+    @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -20,6 +22,20 @@ struct ContentView: View {
         .ignoresSafeArea(edges: .top)
         .defaultScrollAnchor(.bottom, for: .alignment)
         .scrollIndicators(.hidden)
+        .background(alignment: .top) {
+            VStack(spacing: 0) {
+                Color.appImageBackground
+                    .frame(height: 250)
+
+                LinearGradient(
+                    colors: [.appImageBackground, .appBackground],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(height: 70)
+            }
+            .ignoresSafeArea()
+        }
         .background(.appBackground)
         .overlay(alignment: .topTrailing) {
             Button {
@@ -31,7 +47,31 @@ struct ContentView: View {
             .padding(.trailing, 16)
             .buttonStyle(.tapScale)
         }
+        .disabled(contentVm.isLoading)
+        .overlay {
+            if contentVm.isLoading {
+                LoadingOverlay()
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.2), value: contentVm.isLoading)
+        .alert(
+            contentVm.alert?.title ?? "",
+            isPresented: isAlertPresented,
+            presenting: contentVm.alert
+        ) { _ in
+            Button("OK", role: .cancel) { }
+        } message: { alert in
+            Text(alert.message)
+        }
         .preferredColorScheme(.light)
+    }
+
+    private var isAlertPresented: Binding<Bool> {
+        Binding(
+            get: { contentVm.alert != nil },
+            set: { if !$0 { contentVm.alert = nil } }
+        )
     }
 
     // MARK: - Sections
@@ -81,7 +121,7 @@ struct ContentView: View {
 
             VStack(spacing: 6) {
                 Button {
-                    contentVm.startFreeTrial()
+                    Task { await contentVm.startFreeTrial() }
                 } label: {
                     Text("Start Free Trial")
                         .font(.headline)
@@ -103,20 +143,21 @@ struct ContentView: View {
 
     private var footer: some View {
         HStack(spacing: 8) {
-            linkButton(
-                title: "Restore Purchases",
-                action: contentVm.restorePurchases
-            )
+            linkButton(title: "Restore Purchases") {
+                Task { await contentVm.restorePurchases() }
+            }
 
-            linkButton(
-                title: "Terms of Use",
-                action: contentVm.openTermsOfUse
-            )
+            linkButton(title: "Terms of Use") {
+                if let urlToOpen = URL(string: "https://www.google.com") {
+                    openURL(urlToOpen)
+                }
+            }
 
-            linkButton(
-                title: "Privacy Policy",
-                action: contentVm.openPrivacyPolicy
-            )
+            linkButton(title: "Privacy Policy") {
+                if let urlToOpen = URL(string: "https://www.google.com") {
+                    openURL(urlToOpen)
+                }
+            }
         }
         .padding(.horizontal, 16)
     }

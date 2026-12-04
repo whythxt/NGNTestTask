@@ -22,6 +22,6 @@ struct FeatureRow: View {
 }
 
 #Preview {
-    FeatureRow(feature: PremiumFeature.all[0])
+    FeatureRow(feature: PremiumFeature.features[0])
         .padding()
 }

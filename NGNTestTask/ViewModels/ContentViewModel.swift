@@ -3,27 +3,44 @@ import Foundation
 @Observable
 final class ContentViewModel {
     var selectedPlan: PremiumPlan = .monthly
+    private(set) var isLoading = false
+    private(set) var isSubscribed = false
+    var alert: PaywallAlert?
 
     let plans = PremiumPlan.allCases
-    let features = PremiumFeature.all
+    let features = PremiumFeature.features
+
+    private let simulatedDelay: Duration = .seconds(1.5)
 
     func select(_ plan: PremiumPlan) {
         selectedPlan = plan
     }
 
-    func startFreeTrial() {
-        // TODO: Start the purchase for `selectedPlan`.
+    // MARK: - Subscription
+
+    func startFreeTrial() async {
+        guard !isLoading else { return }
+
+        guard !isSubscribed else {
+            alert = .alreadySubscribed
+            return
+        }
+
+        await performSimulatedRequest()
+        isSubscribed = true
+        alert = .purchased(selectedPlan)
     }
 
-    func restorePurchases() {
-        // TODO: Restore purchases.
+    func restorePurchases() async {
+        guard !isLoading else { return }
+
+        await performSimulatedRequest()
+        alert = isSubscribed ? .restored : .nothingToRestore
     }
 
-    func openTermsOfUse() {
-        // TODO: Open Terms of Use.
-    }
-
-    func openPrivacyPolicy() {
-        // TODO: Open Privacy Policy.
+    private func performSimulatedRequest() async {
+        isLoading = true
+        defer { isLoading = false }
+        try? await Task.sleep(for: simulatedDelay)
     }
 }
