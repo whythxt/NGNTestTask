@@ -1,9 +1,20 @@
 import Foundation
 
-enum PremiumPlan: String, CaseIterable {
+enum PremiumPlan: String, CaseIterable, Identifiable {
     case yearly, monthly
 
+    var id: String { self.rawValue }
     var title: String { self.rawValue.capitalized }
+
+    var badge: String? {
+        switch self {
+        case .yearly:
+            "Best value"
+
+        case .monthly:
+            nil
+        }
+    }
 
     var description: String {
         switch self {
